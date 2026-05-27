@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PTN Countdown - Final Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f3e5f5;
+            --container-bg: #ffffff;
+            --primary-purple: #7b1fa2;
+            --accent-lavender: #e1bee7;
+            --text-color: #4a148c;
+            --border-color: #4a148c;
+            --card-shadow: 6px 6px 0px #4a148c;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a0633;
+            --container-bg: #2d0b5a;
+            --primary-purple: #bb86fc;
+            --accent-lavender: #4a148c;
+            --text-color: #e1bee7;
+            --border-color: #bb86fc;
+            --card-shadow: 6px 6px 0px #bb86fc;
+        }
+
+        * {
+            box-sizing: border-box;
+            image-rendering: pixelated;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); color: #ff4081; }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bg-scroll {
+            from { background-position: 0 0; }
+            to { background-position: 40px 40px; }
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(var(--accent-lavender) 2px, transparent 2px);
+            background-size: 40px 40px;
+            animation: bg-scroll 10s linear infinite;
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.3s ease;
+            line-height: 1.6;
+            font-size: 10px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border: 4px solid var(--border-color);
+            padding: 30px;
+            background: var(--container-bg);
+            box-shadow: var(--card-shadow);
+            position: relative;
+            z-index: 2;
+        }
+
+        h1 {
+            font-size: 20px;
+            margin: 10px 0;
+            text-shadow: 3px 3px 0px var(--accent-lavender);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: var(--primary-purple);
+            color: white;
+            border: 4px solid var(--border-color);
+            padding: 12px 18px;
+            cursor: pointer;
+            font-family: 'Press Start 2P', cursive;
+            box-shadow: 4px 4px 0px var(--border-color);
+            font-size: 8px;
+        }
+
+        .btn:active {
+            box-shadow: none;
+            transform: translate(4px, 4px);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--container-bg);
+            border: 4px solid var(--border-color);
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .card h2 {
+            font-size: 12px;
+            border-bottom: 4px solid var(--accent-lavender);
+            padding-bottom: 12px;
+            margin-top: 0;
+        }
+
+        .date-info {
+            font-size: 8px;
+            margin-bottom: 20px;
+            padding: 5px;
+            background: var(--accent-lavender);
+            display: inline-block;
+            color: #4a148c;
+        }
+
+        .countdown-display {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .time-unit {
+            text-align: center;
+            flex: 1;
+        }
+
+        .time-value {
+            font-size: 16px;
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary-purple);
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        .time-label {
+            font-size: 6px;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 20px;
+            background: var(--container-bg);
+            border-top: 4px solid var(--border-color);
+            font-size: 8px;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 16px; }
+            .grid { grid-template-columns: 1fr; }
+            .card { animation: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="controls">
+            <button id="theme-toggle" class="btn">GANTI MODE</button>
+        </div>
+
+        <header>
+            <h1>TARGET PTN 2026</h1>
+            <p style="font-size: 8px; margin-top: 15px;">FOKUS, USAHA, DOA. AKU PASTI BISA! ✨</p>
+        </header>
+
+        <div class="grid" id="countdown-container">
+            <!-- Cards injected by JS -->
+        </div>
+
+        <footer>
+            <p>DESIGNED FOR SUCCESS &copy; 2026 | PIXEL POWER</p>
+        </footer>
+    </div>
+
+    <script>
+        const ptnData = [
+            { name: "CBT UGM", date: "2026-06-02T08:00:00" },
+            { name: "SM UNS", date: "2026-06-08T08:00:00" },
+            { name: "SMUP (UNPAD)", date: "2026-06-10T08:00:00" },
+            { name: "SIMAK UI", date: "2026-06-14T08:00:00" },
+            { name: "SSU ITB", date: "2026-06-19T08:00:00" },
+            { name: "SM UNDIP", date: "2026-06-22T08:00:00" },
+            { name: "SM IPB", date: "2026-07-05T08:00:00" }
+        ];
+
+        const container = document.getElementById('countdown-container');
+
+        function createCards() {
+            container.innerHTML = ptnData.map((ptn, index) => `
+                <div class="card">
+                    <h2>${ptn.name}</h2>
+                    <div class="date-info">${new Date(ptn.date).toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'})}</div>
+                    <div class="countdown-display" id="timer-${index}">
+                        <div class="time-unit"><span class="time-value" id="days-${index}">00</span><span class="time-label">Hari</span></div>
+                        <div class="time-unit"><span class="time-value" id="hours-${index}">00</span><span class="time-label">Jam</span></div>
+                        <div class="time-unit"><span class="time-value" id="mins-${index}">00</span><span class="time-label">Menit</span></div>
+                        <div class="time-unit"><span class="time-value" id="secs-${index}">00</span><span class="time-label">Detik</span></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateCountdowns() {
+            const now = new Date().getTime();
+
+            ptnData.forEach((ptn, index) => {
+                const target = new Date(ptn.date).getTime();
+                const diff = target - now;
+
+                if (diff > 0) {
+                    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+                    document.getElementById(`days-${index}`).innerText = d.toString().padStart(2, '0');
+                    document.getElementById(`hours-${index}`).innerText = h.toString().padStart(2, '0');
+                    document.getElementById(`mins-${index}`).innerText = m.toString().padStart(2, '0');
+                    document.getElementById(`secs-${index}`).innerText = s.toString().padStart(2, '0');
+                } else {
+                    document.getElementById(`timer-${index}`).innerHTML = '<div style="width:100%; text-align:center; color: #ff5252; font-size:10px; padding: 10px;">SUDAH LEWAT</div>';
+                }
+            });
+        }
+
+        const themeBtn = document.getElementById('theme-toggle');
+        themeBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        });
+
+        createCards();
+        setInterval(updateCountdowns, 1000);
+        updateCountdowns();
+    </script>
+</body>
+</html>
